@@ -20,7 +20,7 @@ Especialización en Ciencia de Datos y Analítica de la UNAD. Autora: Adriana Lu
 
 ## Aplicación publicada
 
-🔗 **PENDIENTE: pegar aquí el enlace de Streamlit Community Cloud**
+🔗 **PENDIENTE: https://rotacion-personal-adriana.streamlit.app/**
 
 ![Captura del dashboard](captura_dashboard.png)
 
