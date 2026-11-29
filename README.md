@@ -1,5 +1,7 @@
 # Dashboard de rotación de personal (IBM HR Analytics)
 
+[![Abrir el dashboard en Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://rotacion-personal-adriana.streamlit.app/)
+
 Dashboard interactivo hecho con **Streamlit** para explorar por qué algunas personas dejan una empresa.
 Convierte el análisis exploratorio de datos (EDA) de la Tarea 3 en una página que cualquier persona puede
 usar, sin saber programación ni estadística.
@@ -20,7 +22,7 @@ Especialización en Ciencia de Datos y Analítica de la UNAD. Autora: Adriana Lu
 
 ## Aplicación publicada
 
-🔗 **Dashboard en vivo: https://rotacion-personal-adriana.streamlit.app**
+🔗 https://rotacion-personal-adriana.streamlit.app/
 
 ![Captura del dashboard](captura_dashboard.png)
 
@@ -49,7 +51,7 @@ Especialización en Ciencia de Datos y Analítica de la UNAD. Autora: Adriana Lu
 2. Clonar el repositorio y entrar a la carpeta:
 
    ```bash
-   git clone https://github.com/TU_USUARIO/dashboard-rotacion-personal.git
+   git clone https://github.com/luzoscury-cloud/dashboard-rotacion-personal.git
    cd dashboard-rotacion-personal
    ```
 
@@ -81,3 +83,10 @@ Especialización en Ciencia de Datos y Analítica de la UNAD. Autora: Adriana Lu
 
 Fuente: *IBM HR Analytics Employee Attrition & Performance* (Kaggle). Es un conjunto de datos de ejemplo
 creado por científicos de datos de IBM; el archivo, de menos de 1 MB, se incluye en este repositorio.
+
+## Autoría
+
+- **Estudiante:** Adriana Lucía Orduz Morales (grupo 203008069_18)
+- **Curso:** Programación para el análisis de datos (203008069)
+- **Universidad:** Universidad Nacional Abierta y a Distancia (UNAD)
+- **Fecha:** 29 de noviembre de 2026

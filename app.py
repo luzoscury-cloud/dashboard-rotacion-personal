@@ -41,7 +41,7 @@ MIN_ESPERADA = 5  # frecuencia esperada mínima para confiar en el chi-cuadrado
 AUTORA = "Adriana Lucía Orduz Morales"
 GRUPO = "203008069_18"
 TUTOR = "Felipe Alexander Pipicano Guzmán"
-URL_REPOSITORIO = "https://github.com/TU_USUARIO/dashboard-rotacion-personal"  # <- editar
+URL_REPOSITORIO = "https://github.com/luzoscury-cloud/dashboard-rotacion-personal"  # enlace del repositorio público
 
 # Traducciones para que el público no técnico lea todo en español
 DEPARTAMENTOS_ES = {
@@ -443,6 +443,13 @@ def seccion_acerca(df_total):
         "- El nivel del puesto y el ingreso mensual van casi de la mano, por eso el ingreso no puede leerse solo.\n"
         "- Son relaciones, no causas: los datos no permiten afirmar por qué se van las personas."
     )
+    # Texto final del ejercicio T4-C (reescrito tras corregir el borrador de la IA)
+    st.subheader("El nivel del puesto y el salario suben juntos")
+    st.write("En esta empresa, las personas que ocupan cargos de mayor nivel suelen recibir salarios "
+             "más altos, y esto se repite casi siempre. Por eso conviene comparar los salarios entre "
+             "personas del mismo nivel e identificar posibles diferencias, para confirmar si existe una "
+             "razón clara. Este resultado muestra que ambas cosas suben juntas, pero no demuestra que "
+             "ascender de nivel sea lo que aumenta el salario, ni cuál de las dos influye en la otra.")
     st.subheader("Sobre los datos y las herramientas")
     st.write("Los datos son un conjunto público de ejemplo de IBM (Kaggle) con "
              f"{fmt(len(df_total))} empleados. "
@@ -476,7 +483,7 @@ def main():
                f"Performance · {fmt(len(df))} empleados · Tarea 4, Programación para el análisis "
                "de datos (UNAD)")
 
-    # Barra lateral con filtros (2 selectbox y 2 slider)
+    # Barra lateral con filtros (3 selectbox y 2 slider)
     st.sidebar.header("Filtros")
     departamento = st.sidebar.selectbox("Departamento", ["Todos"] + sorted(df["Departamento"].unique()))
     horas_extra = st.sidebar.selectbox("Horas extra", ["Todos", "Con horas extra", "Sin horas extra"])
