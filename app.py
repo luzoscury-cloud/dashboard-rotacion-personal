@@ -392,7 +392,7 @@ def seccion_graficos(df):
 
 def seccion_validacion(df, df_total):
     """Sección 4: pruebas de la Tarea 3 (parte 1) explicadas en lenguaje claro."""
-    st.header("4. ¿Las diferencias son reales o casualidad?")
+    st.header("4. Validación estadística: ¿las diferencias son reales o casualidad?")
     st.write("Una diferencia que se ve en un gráfico puede ser pura casualidad. Para comprobarlo "
              "se usan dos pruebas estadísticas, explicadas aquí con palabras sencillas.")
     st.subheader("Ingreso mensual: ¿es distinto entre quienes se van y quienes se quedan?")
