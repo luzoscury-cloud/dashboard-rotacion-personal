@@ -310,8 +310,8 @@ def conclusiones_graficos(df):
 
     # Nivel del puesto e ingreso (la correlación del ejercicio T4-C)
     r = df["JobLevel"].corr(df["MonthlyIncome"])
-    nivel = (f"Cuanto más alto es el nivel del puesto, más alto suele ser el ingreso: la relación es de {fmt(r, 2)} "
-             "(el máximo posible es 1). Ambas cosas suben juntas, pero eso no demuestra que ascender de nivel "
+    nivel = (f"Cuanto más alto es el nivel del puesto, más alto suele ser el ingreso, y esto se repite casi siempre "
+             f"(la relación es de {fmt(r, 2)}; si fuera 1, sería perfecta). Ambas cosas suben juntas, pero eso no demuestra que ascender de nivel "
              "sea lo que aumenta el salario.")
     return {"horas": horas, "ingreso": ingreso, "nivel": nivel}
 
@@ -350,8 +350,8 @@ def construir_narrativa(df):
     que_recomendaria = (
         "Se recomendaría: (1) revisar la carga de trabajo de los equipos que más horas extra "
         "acumulan y conversar con ellos; (2) comparar los salarios de los cargos con menor ingreso "
-        "frente a los del mercado; (3) usar estas señales para identificar con anticipación a las "
-        "personas con más probabilidad de irse y hablar con ellas; y (4) hacer entrevistas de salida "
+        "frente a los del mercado; (3) seguir registrando las salidas y las condiciones de trabajo, para "
+        "comprobar con datos nuevos si este patrón se mantiene; y (4) hacer entrevistas de salida "
         "y un análisis más detallado antes de tomar decisiones costosas, porque estos datos por sí "
         "solos no bastan para saber qué motiva la salida."
     )
@@ -411,16 +411,16 @@ def seccion_exploracion(df, df_total, variable_nombre, variable):
 
 
 def seccion_graficos(df):
-    """Sección 3: gráficos de apoyo (edad y dispersión) que se actualizan con los filtros."""
-    st.header("3. Gráficos de apoyo")
-    st.caption("Complementan el resumen: muestran cómo se distribuyen las edades y cómo se relacionan la "
-               "edad y el ingreso. Pase el cursor sobre los gráficos para ver los valores. Cambian con "
-               "los filtros.")
+    """Sección 3: visualizaciones interactivas que se actualizan con los filtros de la barra lateral."""
+    st.header("3. Visualizaciones interactivas")
+    st.caption("Amplían el resumen y cambian con los filtros (el primer gráfico es el mismo de la sección 1, "
+               "pero aquí solo muestra la selección actual). Pase el cursor sobre los gráficos para ver los valores.")
     col1, col2 = st.columns(2)
     with col1:
-        mostrar(fig_hist_edad(df), "graf_edad")
+        mostrar(fig_renuncia_depto_horas(df), "graf_depto")
     with col2:
-        mostrar(fig_dispersion(df), "graf_dispersion")
+        mostrar(fig_hist_edad(df), "graf_edad")
+    mostrar(fig_dispersion(df), "graf_dispersion")
 
 
 def seccion_validacion(df, df_total):
