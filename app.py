@@ -70,6 +70,7 @@ VARIABLES_RESUMEN = {
 # Paleta con buen contraste (azul / rojo) para que se distinga también con daltonismo
 COLOR_ESTADO = {"Se quedó": "#2E86AB", "Se fue": "#D1495B"}
 COLOR_HORAS = {"Sin horas extra": "#6C8EAD", "Con horas extra": "#E07A1F"}
+COLOR_NIVEL = "#5B7B9A"  # gris azulado neutro para el gráfico de nivel de puesto
 
 
 # ---------------------------------------------------------------------------
@@ -219,19 +220,6 @@ def _estilo(fig):
     return fig
 
 
-def fig_renuncia_horas_extra(df):
-    """Barras: % de personas que se fueron según hicieran o no horas extra."""
-    g = df.groupby("HorasExtra", as_index=False)["Renuncia"].mean()
-    g["Porcentaje"] = g["Renuncia"] * 100
-    fig = px.bar(g, x="HorasExtra", y="Porcentaje", color="HorasExtra",
-                 color_discrete_map=COLOR_HORAS, text=[f"{fmt(v, 1)} %" for v in g["Porcentaje"]],
-                 title="De cada 100 personas, ¿cuántas se fueron según sus horas extra?",
-                 labels={"HorasExtra": "Situación laboral", "Porcentaje": "% de personas que se fueron"})
-    fig.update_traces(textposition="outside")
-    fig.update_layout(showlegend=False, yaxis_range=[0, max(g["Porcentaje"].max() * 1.25, 5)])
-    return _estilo(fig)
-
-
 def fig_renuncia_depto_horas(df):
     """Barras agrupadas: % de personas que se fueron por departamento y horas extra."""
     g = df.groupby(["Departamento", "HorasExtra"], as_index=False)["Renuncia"].mean()
@@ -251,6 +239,18 @@ def fig_caja_ingreso(df):
                  color_discrete_map=COLOR_ESTADO, category_orders={"Estado": ["Se quedó", "Se fue"]},
                  title="Ingreso mensual de quienes se quedaron y de quienes se fueron",
                  labels={"Estado": "Situación", "MonthlyIncome": "Ingreso mensual"})
+    fig.update_layout(showlegend=False)
+    return _estilo(fig)
+
+
+def fig_nivel_salario(df):
+    """Cajas: ingreso mensual según el nivel del puesto (1 = más bajo, 5 = más alto)."""
+    datos = df.assign(Nivel=df["JobLevel"].astype(str))
+    fig = px.box(datos, x="Nivel", y="MonthlyIncome", color_discrete_sequence=[COLOR_NIVEL],
+                 category_orders={"Nivel": ["1", "2", "3", "4", "5"]},
+                 title="Ingreso mensual según el nivel del puesto",
+                 labels={"Nivel": "Nivel del puesto (1 = más bajo, 5 = más alto)",
+                         "MonthlyIncome": "Ingreso mensual"})
     fig.update_layout(showlegend=False)
     return _estilo(fig)
 
@@ -289,6 +289,33 @@ def mostrar(fig, clave):
 # ---------------------------------------------------------------------------
 # 5. NARRATIVA PARA TOMADORES DE DECISIONES (ejercicio T4-C)
 # ---------------------------------------------------------------------------
+def conclusiones_graficos(df):
+    """Una frase de conclusión por cada gráfico esencial, con cifras calculadas de los datos."""
+    # Rotación por departamento y horas extra
+    tasas = df.groupby(["Departamento", "HorasExtra"])["Renuncia"].mean().unstack() * 100
+    detalle = "; ".join(f"{depto}, {fmt(fila['Con horas extra'], 1)} % frente a {fmt(fila['Sin horas extra'], 1)} %"
+                        for depto, fila in tasas.iterrows())
+    if (tasas["Con horas extra"] > tasas["Sin horas extra"]).all():
+        horas = ("En todos los departamentos se fue una proporción mayor de quienes hacían horas extra "
+                 f"(con horas extra frente a sin ellas: {detalle}).")
+    else:
+        horas = ("El gráfico compara, por departamento, el porcentaje de salidas con y sin horas extra: "
+                 f"{detalle}. El patrón no es igual en todos los departamentos.")
+
+    # Ingreso de quienes se fueron y de quienes se quedaron (la mediana se explica con palabras sencillas)
+    mediana = df.groupby("Estado")["MonthlyIncome"].median()
+    ingreso = (f"La mitad de quienes se fueron ganaba menos de {fmt(mediana['Se fue'])} al mes; entre quienes "
+               f"se quedaron, la mitad ganaba menos de {fmt(mediana['Se quedó'])}. Es una diferencia visible, "
+               "pero no explica por sí sola por qué se fueron.")
+
+    # Nivel del puesto e ingreso (la correlación del ejercicio T4-C)
+    r = df["JobLevel"].corr(df["MonthlyIncome"])
+    nivel = (f"Cuanto más alto es el nivel del puesto, más alto suele ser el ingreso: la relación es de {fmt(r, 2)} "
+             "(el máximo posible es 1). Ambas cosas suben juntas, pero eso no demuestra que ascender de nivel "
+             "sea lo que aumenta el salario.")
+    return {"horas": horas, "ingreso": ingreso, "nivel": nivel}
+
+
 def construir_narrativa(df):
     """Devuelve las cuatro respuestas, en orden, con cifras calculadas de los datos."""
     n = len(df)
@@ -336,17 +363,26 @@ def construir_narrativa(df):
 # 6. SECCIONES DE LA PÁGINA
 # ---------------------------------------------------------------------------
 def seccion_resumen(df):
-    """Sección 1: narrativa con las cuatro preguntas y dos gráficos de apoyo."""
+    """Sección 1: narrativa de las cuatro preguntas y los tres gráficos esenciales con su conclusión."""
     st.header("1. Resumen para quienes toman decisiones")
     st.caption("Esta sección usa a todos los empleados; no cambia con los filtros.")
     for pregunta, respuesta in construir_narrativa(df).items():
         st.subheader(pregunta)
         st.write(respuesta)
-    col1, col2 = st.columns(2)
-    with col1:
-        mostrar(fig_renuncia_horas_extra(df), "resumen_horas")
-    with col2:
-        mostrar(fig_caja_ingreso(df), "resumen_ingreso")
+
+    st.subheader("Los tres gráficos clave")
+    frases = conclusiones_graficos(df)
+    esenciales = [
+        (fig_renuncia_depto_horas, "resumen_depto_horas", frases["horas"]),
+        (fig_caja_ingreso, "resumen_ingreso", frases["ingreso"]),
+        (fig_nivel_salario, "resumen_nivel", frases["nivel"]),
+    ]
+    for crear_figura, clave, frase in esenciales:
+        col_grafico, col_texto = st.columns([2, 1])
+        with col_grafico:
+            mostrar(crear_figura(df), clave)
+        with col_texto:
+            st.markdown(f"**Conclusión:** {frase}")
 
 
 def seccion_exploracion(df, df_total, variable_nombre, variable):
@@ -375,18 +411,15 @@ def seccion_exploracion(df, df_total, variable_nombre, variable):
 
 
 def seccion_graficos(df):
-    """Sección 3: gráficos interactivos que se actualizan con los filtros."""
-    st.header("3. Visualizaciones interactivas")
-    st.caption("Pase el cursor sobre los gráficos para ver los valores. Cambian con los filtros.")
+    """Sección 3: gráficos de apoyo (edad y dispersión) que se actualizan con los filtros."""
+    st.header("3. Gráficos de apoyo")
+    st.caption("Complementan el resumen: muestran cómo se distribuyen las edades y cómo se relacionan la "
+               "edad y el ingreso. Pase el cursor sobre los gráficos para ver los valores. Cambian con "
+               "los filtros.")
     col1, col2 = st.columns(2)
     with col1:
-        mostrar(fig_renuncia_depto_horas(df), "graf_depto")
-    with col2:
-        mostrar(fig_caja_ingreso(df), "graf_ingreso")
-    col3, col4 = st.columns(2)
-    with col3:
         mostrar(fig_hist_edad(df), "graf_edad")
-    with col4:
+    with col2:
         mostrar(fig_dispersion(df), "graf_dispersion")
 
 

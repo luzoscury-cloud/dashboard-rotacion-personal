@@ -13,7 +13,7 @@ con 1.470 empleados y 35 variables sobre edad, ingreso mensual, horas extra, ant
 satisfacción, junto con la variable de interés: si la persona se fue (*Attrition*).
 
 La página incluye una barra lateral con filtros (departamento, horas extra, edad e ingreso mensual),
-una tabla filtrable con métricas (conteo, media y desviación estándar), cuatro gráficos interactivos,
+una tabla filtrable con métricas (conteo, media y desviación estándar), cinco gráficos interactivos,
 una sección que explica en lenguaje sencillo las pruebas estadísticas (t de Welch y chi-cuadrado) y una
 narrativa de cuatro preguntas pensada para quienes toman decisiones.
 
